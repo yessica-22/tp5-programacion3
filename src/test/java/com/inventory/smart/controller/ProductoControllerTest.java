@@ -8,17 +8,21 @@ import com.inventory.smart.service.ProductoService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Tests para {@link ProductoController} usando Spring MockMvc.
@@ -33,12 +37,12 @@ class ProductoControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     private ProductoService productoService;
 
     @Test
     void findById_ProductoExiste_Retorna200YJson() throws Exception {
-        ProductoResponse mockResponse = new ProductoResponse(1L, "Mouse", "Gamer", 50.0, 10, "Periféricos");
+        ProductoResponse mockResponse = new ProductoResponse(1L, "Mouse", "Gamer12345", 50.0, 10, 1L, "Periféricos");
         when(productoService.findById(1L)).thenReturn(mockResponse);
 
         mockMvc.perform(get("/api/productos/1"))
@@ -58,8 +62,8 @@ class ProductoControllerTest {
 
     @Test
     void create_DatosValidos_Retorna201YLocation() throws Exception {
-        ProductoRequest request = new ProductoRequest("Teclado", "Mecánico", 100.0, 5, 2L);
-        ProductoResponse mockResponse = new ProductoResponse(2L, "Teclado", "Mecánico", 100.0, 5, "Accesorios");
+        ProductoRequest request = new ProductoRequest("Teclado", "Teclado Mecánico RGB", 100.0, 5, 2L);
+        ProductoResponse mockResponse = new ProductoResponse(2L, "Teclado", "Teclado Mecánico RGB", 100.0, 5, 2L, "Accesorios");
         
         when(productoService.create(any(ProductoRequest.class))).thenReturn(mockResponse);
 
@@ -86,8 +90,8 @@ class ProductoControllerTest {
     void findAll_SinParametros_RetornaLista200() throws Exception {
         when(productoService.findAll(null, null, null, null))
                 .thenReturn(List.of(
-                        new ProductoResponse(1L, "A", "Desc", 10.0, 1, "Cat"),
-                        new ProductoResponse(2L, "B", "Desc", 20.0, 2, "Cat")
+                        new ProductoResponse(1L, "A", "Descripción A", 10.0, 1, 1L, "Cat"),
+                        new ProductoResponse(2L, "B", "Descripción B", 20.0, 2, 1L, "Cat")
                 ));
 
         mockMvc.perform(get("/api/productos"))

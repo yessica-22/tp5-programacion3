@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 /**
  * Implementación del servicio de gestión de productos.
@@ -101,14 +101,14 @@ public class ProductoServiceImpl implements ProductoService {
             stream = stream.filter(p -> p.getStock() > 0);
         }
 
-        return stream.map(this::toResponse).collect(Collectors.toList());
+        return stream.map(this::toResponse).toList();
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    public ProductoResponse findById(Long id) throws ResourceNotFoundException {
+    public ProductoResponse findById(Long id) {
         log.debug("findById: id={}", id);
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Producto", id));
@@ -119,13 +119,12 @@ public class ProductoServiceImpl implements ProductoService {
      * {@inheritDoc}
      */
     @Override
-    public ProductoResponse create(ProductoRequest request) throws ResourceNotFoundException {
+    public ProductoResponse create(ProductoRequest request) {
         log.debug("create: nombre='{}'", request.nombre());
 
-        // Validar que la categoría existe
-        Categoria categoria = categoriaRepository.findById(request.categoriaId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Categoria", request.categoriaId()));
+        if (!categoriaRepository.existsById(request.categoriaId())) {
+            throw new ResourceNotFoundException("Categoria", request.categoriaId());
+        }
 
         Producto producto = new Producto(
                 null,
@@ -145,7 +144,7 @@ public class ProductoServiceImpl implements ProductoService {
      * {@inheritDoc}
      */
     @Override
-    public ProductoResponse update(Long id, ProductoRequest request) throws ResourceNotFoundException {
+    public ProductoResponse update(Long id, ProductoRequest request) {
         log.debug("update: id={}", id);
 
         // Validar que el producto existe
@@ -178,7 +177,7 @@ public class ProductoServiceImpl implements ProductoService {
      * {@inheritDoc}
      */
     @Override
-    public void delete(Long id) throws ResourceNotFoundException {
+    public void delete(Long id) {
         log.debug("delete: id={}", id);
         if (!productoRepository.existsById(id)) {
             throw new ResourceNotFoundException("Producto", id);
@@ -196,7 +195,7 @@ public class ProductoServiceImpl implements ProductoService {
         return productoRepository.buscarPorNombre(query)
                 .stream()
                 .map(this::toResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**
@@ -221,7 +220,7 @@ public class ProductoServiceImpl implements ProductoService {
         };
 
         if (comparator == null) {
-            return productos.stream().map(this::toResponse).collect(Collectors.toList());
+            return productos.stream().map(this::toResponse).toList();
         }
 
         if ("desc".equalsIgnoreCase(orden)) {
@@ -231,7 +230,7 @@ public class ProductoServiceImpl implements ProductoService {
         return productos.stream()
                 .sorted(comparator)
                 .map(this::toResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**

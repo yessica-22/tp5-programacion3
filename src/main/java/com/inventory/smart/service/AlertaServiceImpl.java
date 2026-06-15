@@ -2,17 +2,17 @@ package com.inventory.smart.service;
 
 import com.inventory.smart.config.StockConfig;
 import com.inventory.smart.dto.AlertaStockResponse;
-import com.inventory.smart.model.Categoria;
+
 import com.inventory.smart.model.NivelAlerta;
-import com.inventory.smart.model.Producto;
-import com.inventory.smart.repository.CategoriaRepository;
+
+
 import com.inventory.smart.repository.ProductoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
+
 
 /**
  * Implementación del servicio de detección de alertas de stock.
@@ -33,8 +33,7 @@ public class AlertaServiceImpl implements AlertaService {
     /** Repositorio de productos. */
     private final ProductoRepository productoRepository;
 
-    /** Repositorio de categorías (para obtener nombre de producto en la alerta). */
-    private final CategoriaRepository categoriaRepository;
+
 
     /** Configuración de umbrales de stock. */
     private final StockConfig stockConfig;
@@ -43,14 +42,11 @@ public class AlertaServiceImpl implements AlertaService {
      * Inyección por constructor de las dependencias del servicio.
      *
      * @param productoRepository  repositorio de productos
-     * @param categoriaRepository repositorio de categorías
      * @param stockConfig         configuración de umbrales de stock
      */
     public AlertaServiceImpl(ProductoRepository productoRepository,
-                             CategoriaRepository categoriaRepository,
                              StockConfig stockConfig) {
         this.productoRepository = productoRepository;
-        this.categoriaRepository = categoriaRepository;
         this.stockConfig = stockConfig;
     }
 
@@ -82,7 +78,7 @@ public class AlertaServiceImpl implements AlertaService {
                             nivel
                     );
                 })
-                .collect(Collectors.toList());
+                .toList();
 
         log.info("Stock bajo detectado: {} producto(s) por debajo del mínimo", alertas.size());
         return alertas;
